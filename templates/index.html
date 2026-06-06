@@ -1,0 +1,376 @@
+<html class="dark" lang="en">
+    <head>
+        <meta charset="utf-8"/>
+        <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+        <title>Cisco {{ model_number }} Dashboard</title>
+        <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+        <script id="tailwind-config">
+            tailwind.config = {
+                darkMode: "class",
+                theme: {
+                    extend: {
+                        colors: {
+                            "primary": "#137fec",
+                            "background-light": "#f6f7f8",
+                            "background-dark": "#101922",
+                            "sidebar-dark": "#0b1218",
+                            "status-green": "#0bda5b",
+                            "status-orange": "#fa6238",
+                            "status-grey": "#4b5563",
+                            "sev-0": "#ef4444",
+                            "sev-1": "#f97316",
+                            "sev-2": "#fb923c",
+                            "sev-3": "#facc15",
+                            "sev-4": "#22d3ee",
+                            "sev-5": "#3b82f6",
+                            "sev-6": "#22c55e",
+                            "sev-7": "#94a3b8",
+                        },
+                        fontFamily: {
+                            "display": ["Inter", "sans-serif"]
+                        },
+                        borderRadius: {
+                            "DEFAULT": "0.25rem",
+                            "lg": "0.5rem",
+                            "xl": "0.75rem",
+                            "full": "9999px"                        
+                        },
+                        gridTemplateColumns: {
+                            24: "repeat(24, minmax(0, 1fr))",
+                            16: "repeat(16, minmax(0, 1fr))"
+                        }
+                    },
+                },
+            }
+        </script>
+        <style type="text/tailwindcss">
+            @layer base {
+                body {
+                    font-family: 'Inter', sans-serif;
+                    -webkit-tap-highlight-color: transparent;
+                }
+            }
+            .custom-scrollbar::-webkit-scrollbar {
+                width: 6px;
+            }
+            .custom-scrollbar::-webkit-scrollbar-track {
+                background: transparent;
+            }
+            .custom-scrollbar::-webkit-scrollbar-thumb {
+                background: #1e293b;
+                border-radius: 10px;
+            }
+        </style>
+        <style>
+            body {
+            min-height: max(884px, 100dvh);
+            }
+        </style>
+    </head>
+    <body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 min-h-screen">
+        <aside class="fixed left-0 top-0 bottom-0 w-64 bg-sidebar-dark border-r border-slate-800 hidden lg:flex flex-col z-50">
+            <div class="p-6 flex items-center gap-3">
+                <div class="bg-primary p-2 rounded-lg text-white">
+                    <span class="material-symbols-outlined block">router</span>
+                </div>
+                <div>
+                    <h1 class="text-sm font-bold leading-tight">Switch</h1>
+                    <p class="text-[10px] text-slate-400 font-medium uppercase">Management</p>
+                </div>
+            </div>
+            <nav class="flex-1 px-4 py-4 space-y-1">
+                <a class="flex items-center gap-3 px-4 py-3 bg-primary/10 text-primary rounded-lg" href="#">
+                    <span class="material-symbols-outlined fill-1">dashboard</span>
+                    <span class="text-sm font-semibold">Dashboard</span>
+                </a>
+                <a class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800/50 rounded-lg transition-colors" href="{{ url_for('logs') }}">
+                    <span class="material-symbols-outlined fill-1">description</span>
+                    <span class="text-sm font-semibold">Logs</span>
+                </a>
+            </nav>
+        </aside>
+        <div class="lg:pl-64 flex flex-col min-h-screen">
+            <header class="sticky top-0 z-40 bg-background-light/80 dark:bg-background-dark/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+                <div class="flex items-center justify-between p-4 lg:px-8">
+                    <div class="flex items-center gap-4">
+                        <div class="lg:hidden bg-primary p-2 rounded-lg text-white">
+                            <span class="material-symbols-outlined block">router</span>
+                        </div>
+                        <div>
+                            <h2 class="text-sm lg:text-base font-bold leading-tight">{{ model_number }}</h2>
+                            <p class="text-[10px] text-slate-500 dark:text-slate-400 font-medium uppercase tracking-wider">{{ ip_address }} • {{ version }}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button class="w-10 h-10 flex items-center justify-center rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 transition-colors cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-500 dark:text-slate-400" data-refresh-button>
+                            <span class="material-symbols-outlined text-xl">refresh</span>
+                        </button>
+                        <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 transition-colors cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800">
+                            <span class="text-xs font-semibold">{{ user }}</span>
+                            <div class="w-6 h-6 rounded-full bg-primary flex items-center justify-center">
+                                <span class="material-symbols-outlined text-xs text-white">person</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <main class="p-4 lg:p-8 space-y-6 flex-1">
+                <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 p-6 rounded-xl flex items-center justify-between shadow-sm">
+                        <div class="space-y-1">
+                            <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">CPU Usage</p>
+                            <p class="text-2xl font-bold">{{ cpu_usage }}%</p>
+                        </div>
+                        <div class="relative w-14 h-14">
+                            <svg class="w-full h-full transform -rotate-90">
+                                <circle class="text-slate-100 dark:text-slate-800" cx="28" cy="28" fill="transparent" r="24" stroke="currentColor" stroke-width="5"></circle>
+                                <circle class="text-primary" cx="28" cy="28" fill="transparent" r="24" stroke="currentColor" stroke-dasharray="{{ stroke_number }}" stroke-dashoffset="{{ cpu_stroke_offset }}" stroke-linecap="round" stroke-width="5"></circle>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 p-6 rounded-xl flex items-center justify-between shadow-sm">
+                        <div class="space-y-1">
+                            <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Memory Health</p>
+                            <p class="text-2xl font-bold">{{ memory_usage }}%</p>
+                        </div>
+                        <div class="relative w-14 h-14">
+                            <svg class="w-full h-full transform -rotate-90">
+                                <circle class="text-slate-100 dark:text-slate-800" cx="28" cy="28" fill="transparent" r="24" stroke="currentColor" stroke-width="5"></circle>
+                                <circle class="text-status-green" cx="28" cy="28" fill="transparent" r="24" stroke="currentColor" stroke-dasharray="{{ stroke_number }}" stroke-dashoffset="{{ memory_stroke_offset }}" stroke-linecap="round" stroke-width="5"></circle>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 p-6 rounded-xl flex items-center justify-between shadow-sm">
+                        <div class="space-y-1">
+                            <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Uptime</p>
+                            <p class="text-2xl font-bold">{{ device_uptime }}</p>
+                        </div>
+                        <div class="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center">
+                            <span class="material-symbols-outlined text-primary text-3xl">schedule</span>
+                        </div>
+                    </div>
+                </section>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <div class="lg:col-span-7 space-y-6">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-lg font-bold flex items-center gap-2">
+                                <span class="material-symbols-outlined text-slate-400">dns</span>
+                                Port Status ({{ interfaces_count }} Ports)
+                            </h2>
+                            <div class="flex gap-4">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-status-green"></span>
+                                    <span class="text-[11px] text-slate-500 font-bold">1000 Mbps</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-status-orange"></span>
+                                    <span class="text-[11px] text-slate-500 font-bold">10/100 Mbps</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                                    <span class="text-[11px] text-slate-500 font-bold">Down</span>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full bg-yellow-300"></span>
+                                    <span class="text-[11px] text-slate-500 font-bold">Disabled</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-slate-900 border border-slate-800 p-4 md:p-6 rounded-2xl shadow-xl">
+                            <div class="grid grid-cols-8 sm:grid-cols-12 md:grid-cols-16 xl:grid-cols-24 gap-2">
+                                {% for interface in interfaces %}
+                                    {% if interface.status == "connected" %}
+                                        {% if interface.speed == "10" or interface.speed == "100" %}
+                                            <div class="aspect-square bg-status-orange/10 border border-status-orange flex flex-col items-center justify-center rounded-md cursor-pointer hover:bg-status-orange/20 transition-all" data-port="{{interface.port}}">
+                                                <span class="text-[8px] md:text-[9px] font-bold text-status-orange mb-0.5 pointer-events-none">{{ interface.interface_id }}</span>
+                                                <div class="w-1 h-1 bg-status-orange rounded-full pointer-events-none"></div>
+                                            </div>
+                                        {% elif interface.speed == "1000" %}
+                                            <div class="aspect-square bg-status-green/10 border border-status-green flex flex-col items-center justify-center rounded-md cursor-pointer hover:bg-status-green/20 transition-all" data-port="{{interface.port}}">
+                                                <span class="text-[8px] md:text-[9px] font-bold text-status-green mb-0.5 pointer-events-none">{{ interface.interface_id }}</span>
+                                                <div class="w-1 h-1 bg-status-green rounded-full pointer-events-none"></div>
+                                            </div>
+                                        {% endif %}
+                                    {% elif interface.status == "disabled" %}
+                                        <div class="aspect-square bg-yellow-400/10 border border-yellow-400 flex flex-col items-center justify-center rounded-md cursor-pointer hover:bg-yellow-400/20 transition-all" data-port="{{interface.port}}">
+                                            <span class="text-[8px] md:text-[9px] font-bold text-yellow-400 mb-0.5 pointer-events-none">{{ interface.interface_id }}</span>
+                                            <div class="w-1 h-1 bg-yellow-400 rounded-full pointer-events-none"></div>
+                                        </div>
+                                    {% else %}
+                                    <div class="aspect-square bg-slate-800 border border-slate-700 flex flex-col items-center justify-center rounded-md cursor-pointer hover:bg-slate-700 transition-all" data-port="{{interface.port}}">
+                                        <span class="text-[8px] md:text-[9px] font-bold text-slate-500 mb-0.5 pointer-events-none">{{ interface.interface_id }}</span>
+                                        <div class="w-1 h-1 bg-slate-600 rounded-full pointer-events-none"></div>
+                                    </div>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 p-6 rounded-2xl shadow-sm">
+                            <div class="flex items-center justify-between mb-4">
+                                <h4 class="text-base font-bold flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-slate-400">history</span>
+                                    System Activity Log
+                                </h4>
+                                <a class="text-xs text-primary font-bold hover:underline" href="{{ url_for('logs') }}">VIEW ALL LOGS</a>
+                            </div>
+                            <div class="space-y-4">
+                                {% for log in logs[-3:][::-1] %}
+                                    {% if log.severity == "0" %}
+                                    <div class="flex items-center gap-4 p-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded-lg transition-colors border-l-4 border-sev-0">
+                                        <div class="flex-1">
+                                            <div class="flex items-center justify-between mb-0.5">
+                                                <div>
+                                                    <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-sev-5/10 text-sev-0">0 - Emergency</span>
+                                                    <p class="text-[9px] font-bold text-slate-400 mt-1 uppercase">Facility: {{ log.facility }}</p>
+                                                </div>
+                                                <span class="text-[11px] text-slate-400 font-mono">{{ log.time }}</span>
+                                            </div>
+                                            <p class="text-xs">{{ log.message | join(" ") }}</p>
+                                        </div>
+                                    </div>
+                                    {% elif log.severity == "1" %}
+                                    <div class="flex items-center gap-4 p-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded-lg transition-colors border-l-4 border-sev-1">
+                                        <div class="flex-1">
+                                            <div class="flex items-center justify-between mb-0.5">
+                                                <div>
+                                                    <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-sev-1/10 text-sev-1">1 - Alert</span>
+                                                    <p class="text-[9px] font-bold text-slate-400 mt-1 uppercase">Facility: {{ log.facility }}</p>
+                                                </div>
+                                                <span class="text-[11px] text-slate-400 font-mono">{{ log.time }}</span>
+                                            </div>
+                                            <p class="text-xs">{{ log.message | join(" ") }}</p>
+                                        </div>
+                                    </div>
+                                    {% elif log.severity == "2" %}
+                                    <div class="flex items-center gap-4 p-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded-lg transition-colors border-l-4 border-sev-2">
+                                        <div class="flex-1">
+                                            <div class="flex items-center justify-between mb-0.5">
+                                                <div>
+                                                    <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-sev-2/10 text-sev-2">2 - Critical</span>
+                                                    <p class="text-[9px] font-bold text-slate-400 mt-1 uppercase">Facility: {{ log.facility }}</p>
+                                                </div>
+                                                <span class="text-[11px] text-slate-400 font-mono">{{ log.time }}</span>
+                                            </div>
+                                            <p class="text-xs">{{ log.message | join(" ") }}</p>
+                                        </div>
+                                    </div>
+                                    {% elif log.severity == "3" %}
+                                    <div class="flex items-center gap-4 p-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded-lg transition-colors border-l-4 border-sev-3">
+                                        <div class="flex-1">
+                                            <div class="flex items-center justify-between mb-0.5">
+                                                <div>
+                                                    <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-sev-3/10 text-sev-3">3 - Error</span>
+                                                    <p class="text-[9px] font-bold text-slate-400 mt-1 uppercase">Facility: {{ log.facility }}</p>
+                                                </div>
+                                                <span class="text-[11px] text-slate-400 font-mono">{{ log.time }}</span>
+                                            </div>
+                                            <p class="text-xs">{{ log.message | join(" ") }}</p>
+                                        </div>
+                                    </div>
+                                    {% elif log.severity == "4" %}
+                                    <div class="flex items-center gap-4 p-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded-lg transition-colors border-l-4 border-sev-4">
+                                        <div class="flex-1">
+                                            <div class="flex items-center justify-between mb-0.5">
+                                                <div>
+                                                    <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-sev-4/10 text-sev-4">4 - Warning</span>
+                                                    <p class="text-[9px] font-bold text-slate-400 mt-1 uppercase">Facility: {{ log.facility }}</p>
+                                                </div>
+                                                <span class="text-[11px] text-slate-400 font-mono">{{ log.time }}</span>
+                                            </div>
+                                            <p class="text-xs">{{ log.message | join(" ") }}</p>
+                                        </div>
+                                    </div>
+                                    {% elif log.severity == "5" %}
+                                    <div class="flex items-center gap-4 p-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded-lg transition-colors border-l-4 border-sev-5">
+                                        <div class="flex-1">
+                                            <div class="flex items-center justify-between mb-0.5">
+                                                <div>
+                                                    <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-sev-5/10 text-sev-5">5 - Notice</span>
+                                                    <p class="text-[9px] font-bold text-slate-400 mt-1 uppercase">Facility: {{ log.facility }}</p>
+                                                </div>
+                                                <span class="text-[11px] text-slate-400 font-mono">{{ log.time }}</span>
+                                            </div>
+                                            <p class="text-xs">{{ log.message | join(" ") }}</p>
+                                        </div>
+                                    </div>
+                                    {% elif log.severity == "6" %}
+                                    <div class="flex items-center gap-4 p-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded-lg transition-colors border-l-4 border-sev-6">
+                                        <div class="flex-1">
+                                            <div class="flex items-center justify-between mb-0.5">
+                                                <div>
+                                                    <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-sev-6/10 text-sev-6">6 - Info</span>
+                                                    <p class="text-[9px] font-bold text-slate-400 mt-1 uppercase">Facility: {{ log.facility }}</p>
+                                                </div>
+                                                <span class="text-[11px] text-slate-400 font-mono">{{ log.time }}</span>
+                                            </div>
+                                            <p class="text-xs">{{ log.message | join(" ") }}</p>
+                                        </div>
+                                    </div>
+                                    {% elif log.severity == "7" %}
+                                    <div class="flex items-center gap-4 p-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 rounded-lg transition-colors border-l-4 border-sev-7">
+                                        <div class="flex-1">
+                                            <div class="flex items-center justify-between mb-0.5">
+                                                <div>
+                                                    <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-sev-7/10 text-sev-7">7 - Debug</span>
+                                                    <p class="text-[9px] font-bold text-slate-400 mt-1 uppercase">Facility: {{ log.facility }}</p>
+                                                </div>
+                                                <span class="text-[11px] text-slate-400 font-mono">{{ log.time }}</span>
+                                            </div>
+                                            <p class="text-xs">{{ log.message | join(" ") }}</p>
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <aside class="lg:col-span-5 space-y-4">
+                        <h2 class="text-base font-bold flex items-center gap-2">
+                            <span class="material-symbols-outlined text-slate-400">info</span>
+                            Interface Detail
+                        </h2>
+                        <div class="bg-primary/5 border border-primary/20 p-6 rounded-2xl space-y-6">
+                            <div class="flex items-start justify-between">
+                                <div class="space-y-1">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-[10px] font-black uppercase text-primary px-2 py-0.5 bg-primary/10 rounded" data-port-detail></span>
+                                    </div>
+                                    <h3 class="text-xl font-bold" data-interface-name></h3>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div class="bg-white/50 dark:bg-slate-800/50 p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+                                    <p class="text-[10px] text-slate-500 font-bold uppercase">VLAN</p>
+                                    <p class="text-sm font-bold" data-vlan></p>
+                                </div>
+                                <div class="bg-white/50 dark:bg-slate-800/50 p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+                                    <p class="text-[10px] text-slate-500 font-bold uppercase">Speed</p>
+                                    <p class="text-sm font-bold" data-speed></p>
+                                </div>
+                                <div class="bg-white/50 dark:bg-slate-800/50 p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+                                    <p class="text-[10px] text-slate-500 font-bold uppercase">Duplex</p>
+                                    <p class="text-sm font-bold" data-duplex></p>
+                                </div>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </main>
+        </div>
+        <nav class="lg:hidden bg-white/95 dark:bg-background-dark/95 backdrop-blur-lg border-t border-slate-200 dark:border-slate-800 px-6 py-3 pb-8 z-50">
+            <div class="flex justify-around items-center max-w-md mx-auto">
+                <a class="flex flex-col items-center gap-1 text-primary" href="#">
+                    <span class="material-symbols-outlined fill-1">dashboard</span>
+                    <span class="text-[10px] font-bold uppercase tracking-tight">Status</span>
+                </a>
+                <a class="flex flex-col items-center gap-1 text-slate-400" href="{{ url_for('logs') }}">
+                    <span class="material-symbols-outlined fill-1">description</span>
+                    <span class="text-[10px] font-bold uppercase tracking-tight">Logs</span>
+                </a>
+            </div>
+        </nav>
+        <script src="{{ url_for('static', filename='main.js') }}"></script>
+    </body>
+</html>
